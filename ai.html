@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سینا AI · دستیار هوش مصنوعی</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='55%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231e1b4b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='64' fill='url(%23g)'/%3E%3Cpath d='M164 76c-14-10-36-11-53-3-18 8-26 24-21 40 5 15 21 21 42 25 23 4 36 12 36 27 0 17-17 29-42 29-18 0-34-5-46-14' fill='none' stroke='%2367e8f9' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark light;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.14), transparent 45%),
+        radial-gradient(circle at 18% 12%, rgba(14, 165, 233, 0.08), transparent 40%),
+        #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    body.dark-theme {
+      background:
+        radial-gradient(circle at 50% 38%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.1), transparent 40%),
+        #0b0f17;
+      color: #f8fafc;
+    }
+
+    /* افکت شیشه‌ای تمیز برای تم Gemini و تاریک */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.dark-theme .glass-card {
+      background: rgba(17, 24, 39, 0.78);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* کادر ورودی کپسولی شبیه Gemini */
+    #chat-form {
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #ffffff;
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.14);
+      padding: 0.45rem 0.75rem;
+    }
+
+    body.dark-theme #chat-form {
+      background: #131b2c;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    #chat-form:focus-within {
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12), 0 14px 36px -12px rgba(59, 130, 246, 0.2);
+    }
+
+    /* سوییچ‌های مدرن شبیه تنظیمات ChatGPT */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      width: 44px;
+      height: 24px;
+      align-items: center;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      border: none;
+      padding: 2px;
+    }
+
+    .toggle-switch.active {
+      background: #2563eb;
+    }
+
+    .toggle-switch span {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s ease;
+      transform: translateX(0);
+    }
+
+    .toggle-switch.active span {
+      transform: translateX(-20px);
+    }
+
+    /* انیمیشن گوی گفت‌وگوی صوتی زنده */
+    @keyframes voicePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(59, 130, 246, 0.45); }
+      50% { transform: scale(1.12); box-shadow: 0 0 80px rgba(14, 165, 233, 0.72); }
+    }
+
+    .voice-orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #93c5fd, #2563eb 55%, #1e1b4b);
+      animation: voicePulse 2.4s ease-in-out infinite;
+    }
+
+    .voice-orb.listening {
+      background: radial-gradient(circle at 30% 30%, #6ee7b7, #0ea5e9 55%, #1d4ed8);
+      animation-duration: 1.1s;
+    }
+
+    .voice-orb.speaking {
+      background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b 45%, #2563eb);
+      animation-duration: 0.75s;
+    }
+
+    .message-bubble {
+      animation: fadeSlideUp 0.26s ease;
+      word-break: break-word;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="font-md">
+  <header class="sticky top-0 z-30 glass-card border-x-0 border-t-0 rounded-none px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="menu-btn" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-900/70 border border-white/10 text-slate-200 hover:border-cyan-400/50" title="منو">
+        ☰
+      </button>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" class="w-9 h-9 rounded-2xl shadow-lg shadow-cyan-500/20 shrink-0 border border-white/15" aria-label="لوگوی سینا AI">
+        <defs>
+          <linearGradient id="sinaLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06b6d4"/>
+            <stop offset="55%" stop-color="#2563eb"/>
+            <stop offset="100%" stop-color="#1e1b4b"/>
+          </linearGradient>
+          <linearGradient id="sinaLogoGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#67e8f9"/>
+            <stop offset="100%" stop-color="#c4b5fd"/>
+          </linearGradient>
+        </defs>
+        <rect x="12" y="12" width="232" height="232" rx="64" fill="url(#sinaLogoBg)"/>
+        <path d="M164 76c-14-10-36-11-53-3-18 8-26 24-21 40 5 15 21 21 42 25 23 4 36 12 36 27 0 17-17 29-42 29-18 0-34-5-46-14" fill="none" stroke="url(#sinaLogoGlow)" stroke-width="20" stroke-linecap="round"/>
+      </svg>
+      <div class="min-w-0">
+        <div class="font-extrabold text-sm sm:text-base leading-tight truncate">سینا AI</div>
+        <div id="header-subtitle" class="text-[11px] text-slate-400 truncate">دستیار هوش مصنوعی فارسی‌زبان</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="voice-mode-header-btn" onclick="openVoiceChat()" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition flex items-center gap-1.5">
+        <span>🎙️</span><span>گفت‌وگوی صوتی</span>
+      </button>
+      <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs" title="تغییر تم روشن / تاریک">
+        🌙
+      </button>
+      <button onclick="createNewChat(true)" class="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold hover:opacity-90 transition">
+        + چت جدید
+      </button>
+    </div>
+  </header>
+
+  <div class="flex min-h-[calc(100vh-64px)] relative">
+    <aside id="sidebar" class="fixed lg:sticky top-[64px] right-0 z-20 w-72 h-[calc(100vh-64px)] glass-card rounded-none border-y-0 border-l border-r-0 p-4 flex flex-col gap-3 transform translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <nav class="flex flex-col gap-1">
+        <button onclick="showView('chat')" id="nav-chat" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 bg-blue-500/15 text-blue-700 border border-blue-400/20">
+          <span>💬</span><span>گفت‌وگوی جدید</span>
+        </button>
+        <button onclick="showView('history')" id="nav-history" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 hover:bg-slate-500/10 border border-transparent">
+          <span>🗂️</span><span>تاریخچه و فعالیت</span>
+        </button>
+        <button onclick="showView('music')" id="nav-music" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 hover:bg-slate-500/10 border border-transparent">
+          <span>🎵</span><span>ادیت موزیک</span>
+        </button>
+        <button onclick="showView('settings')" id="nav-settings" class="w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 hover:bg-slate-500/10 border border-transparent">
+          <span>⚙️</span><span>شخصی‌سازی و حافظه</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-white/10 pt-3 mt-1 flex-1 flex flex-col min-h-0">
+        <div class="text-xs font-bold text-slate-400 mb-2 px-1">گفت‌وگوهای اخیر</div>
+        <div id="sidebar-chat-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pl-1"></div>
+      </div>
+
+      <div class="text-[11px] text-slate-400 border-t border-white/10 pt-3 text-center">
+        متصل به Cloudflare Worker اختصاصی
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-10 hidden lg:hidden"></div>
+
+    <main class="flex-1 flex flex-col min-w-0 p-3 sm:p-5 max-w-5xl mx-auto w-full">
+      <section id="view-chat" class="flex-1 flex flex-col gap-3 min-h-[calc(100vh-110px)]">
+        <div id="chat-messages" class="flex-1 overflow-y-auto flex flex-col gap-3 p-1 pb-4"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="quickPrompt('سلام سینا! خودت را معرفی کن')" class="text-xs px-3 py-1.5 rounded-full glass-card hover:border-blue-400/50">
+            👋 معرفی سینا AI
+          </button>
+          <button onclick="quickPrompt('عکس بساز یک گربه فضانورد روی ماه با سبک سینمایی')" class="text-xs px-3 py-1.5 rounded-full glass-card hover:border-blue-400/50">
+            🎨 ساخت عکس
+          </button>
+          <button onclick="quickPrompt('فیلم بساز غروب سینمایی روی کوه‌های زاگرس')" class="text-xs px-3 py-1.5 rounded-full glass-card hover:border-blue-400/50">
+            🎬 ساخت فیلم
+          </button>
+        </div>
+        <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex items-center gap-2 sticky bottom-3">
+          <button type="button" onclick="openVoiceChat()" class="p-2.5 rounded-full hover:bg-blue-500/10 text-blue-600 shrink-0" title="گفت‌وگوی صوتی زنده">
+            🎙️
+          </button>
+          <button type="button" id="mic-btn" onclick="toggleVoiceInput()" class="p-2.5 rounded-full hover:bg-slate-500/10 shrink-0" title="تبدیل صدا به متن">
+            🎤
+          </button>
+          <textarea
+            id="chat-input"
+            rows="1"
+            placeholder="هر چیزی بپرسید... (@ برای قابلیت‌ها / عکس بساز / فیلم بساز)"
+            class="flex-1 bg-transparent border-0 outline-none resize-none text-sm p-2 max-h-36 placeholder-slate-400"
+            onkeydown="handleInputKeydown(event)"
+          ></textarea>
+          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-500/10 text-slate-500">Auto</span>
+          <button type="submit" id="send-btn" class="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shrink-0">
+            ارسال
+          </button>
+        </form>
+      </section>
+
+      <section id="view-history" class="hidden flex-col gap-4">
+        <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">تاریخچه گفت‌وگوها</h2>
+            <p class="text-xs text-slate-400 mt-1">مدیریت، ادامه یا حذف چت‌های ذخیره‌شده روی مرورگر</p>
+          </div>
+          <button onclick="clearAllHistory()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/30 text-xs font-semibold hover:bg-rose-500/25">
+            پاک‌سازی همه
+          </button>
+        </div>
+        <div id="history-list" class="grid sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="view-music" class="hidden flex-col gap-4 pb-8">
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">استودیو ادیت موزیک (Cloudflare Worker)</h2>
+              <p class="text-xs text-slate-400 mt-1">شعر یا ایده خامت را بفرست تا ساختار، قافیه، BPM و پرامپت انگلیسی ساخته شود.</p>
+            </div>
+            <button onclick="copyEditedMusic()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 text-cyan-200 border border-cyan-400/30 text-xs font-bold hover:bg-cyan-500/25">
+              کپی متن ادیت‌شده
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">سبک موزیک</label>
+              <input id="music-style" type="text" value="فارسی مدرن / الکترونیک" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">حال‌وهوا (Mood)</label>
+              <input id="music-mood" type="text" value="انرژی‌زا و سینمایی" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">متن یا ایده خام موزیک</label>
+            <textarea id="music-lyrics" rows="6" placeholder="شعر، بیت یا ایده آهنگت را اینجا بنویس..." class="w-full rounded-xl bg-slate-900/70 border border-white/15 p-3 text-sm text-white outline-none resize-y"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="music-edit-btn" onclick="editMusicWithWorker()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold hover:opacity-95">
+              ✨ ارسال به Worker و ادیت موزیک
+            </button>
+            <span id="music-status" class="text-xs text-slate-300"></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">خروجی ادیت‌شده</label>
+            <div id="music-output" class="rounded-2xl bg-slate-950/70 border border-white/10 p-4 text-sm leading-7 text-slate-100 min-h-[140px] whitespace-pre-wrap">نتیجه ادیت موزیک اینجا نمایش داده می‌شود.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="hidden flex-col gap-4 pb-8">
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="text-lg font-extrabold text-white mb-1">شخصی‌سازی محیط و نحوه خطاب</h2>
+          <p class="text-xs text-slate-400 mb-4">تعیین کن سینا AI چطور تو را صدا بزند و ظاهر محیط چه شکلی باشد.</p>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">نام شما</label>
+              <input id="setting-user-name" type="text" oninput="updateProfileSettingsFromUI()" placeholder="مثلاً: سینا" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">چطور صدایت کند؟ (لقب / خطاب)</label>
+              <input id="setting-user-nickname" type="text" oninput="updateProfileSettingsFromUI()" placeholder="مثلاً: رفیق، مهندس، داداش" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">لحن پاسخ‌گویی</label>
+              <select id="setting-tone" onchange="updateProfileSettingsFromUI()" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none">
+                <option value="professional">حرفه‌ای و دقیق</option>
+                <option value="friendly">دوستانه و صمیمی</option>
+                <option value="concise">کوتاه و خلاصه</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">اندازه متن پیام‌ها</label>
+              <select id="setting-font-size" onchange="updateProfileSettingsFromUI()" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none">
+                <option value="sm">کوچک</option>
+                <option value="md">متوسط</option>
+                <option value="lg">بزرگ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-4 pt-3 border-t border-white/10">
+              <div>
+                <h3 class="font-bold text-white text-sm">حالت فشرده (Compact Mode)</h3>
+                <p class="text-xs text-slate-400">کاهش فاصله داخلی حباب‌های پیام</p>
+              </div>
+              <button id="compact-mode-btn" onclick="toggleCompactMode()" class="px-4 py-2 rounded-xl border text-xs font-semibold">غیرفعال</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-3 border-t border-white/10">
+              <div>
+                <h3 class="font-bold text-white text-sm">رنگ محیط (تم روشن / تاریک)</h3>
+                <p class="text-xs text-slate-400">تغییر ظاهر بین پس‌زمینه سفید و مشکی/سرمه‌ای</p>
+              </div>
+              <button id="theme-setting-btn" onclick="toggleTheme()" class="px-4 py-2 rounded-xl border text-xs font-semibold">تاریک (مشکی)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">تنظیمات اتصال API</h2>
+              <p class="text-xs text-slate-400 mt-1">به‌صورت پیش‌فرض روی Cloudflare Worker شما تنظیم شده است.</p>
+            </div>
+            <button id="api-toggle-btn" onclick="toggleApiEnabled()" class="px-4 py-2 rounded-xl border text-xs font-semibold">فعال</button>
+          </div>
+
+          <div class="grid gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">آدرس Endpoint (Cloudflare Worker)</label>
+              <input id="api-endpoint" type="url" dir="ltr" onchange="updateApiSettingsFromUI()" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">مدل هوش مصنوعی</label>
+              <input id="api-model" type="text" dir="ltr" onchange="updateApiSettingsFromUI()" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">کلید API (اختیاری)</label>
+              <input id="api-key" type="password" dir="ltr" onchange="updateApiSettingsFromUI()" placeholder="نیازی نیست چون روی Worker ذخیره است" class="w-full rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="testApiConnection()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold hover:opacity-95">
+              تست اتصال API
+            </button>
+            <span id="api-test-status" class="text-xs text-slate-300"></span>
+          </div>
+        </div>
+      </section>
+      <section id="view-settings" class="hidden flex-col gap-5 pb-10">
+        <div>
+          <h2 class="text-xl font-extrabold">شخصی‌سازی</h2>
+          <p class="text-xs text-slate-500 mt-1">مشخص کنید سینا AI چه چیزهایی را به خاطر بسپارد و چگونه پاسخ دهد.</p>
+        </div>
+
+        <!-- بخش حافظه (Memory) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="font-bold text-sm border-b border-slate-500/15 pb-2">حافظه سینا AI</div>
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold">فعال کردن حافظه</div>
+              <div class="text-xs text-slate-500">به سینا AI اجازه دهید ترجیحات شما را بین چت‌ها به خاطر بسپارد.</div>
+            </div>
+            <button id="sw-memory" onclick="toggleFeatureFlag('memoryEnabled')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div>
+              <div class="text-sm font-semibold">خلاصه حافظه</div>
+              <div class="text-xs text-slate-500">مدیریت نکات ذخیره‌شده درباره شما.</div>
+            </div>
+            <button onclick="openMemoryModal()" class="px-3.5 py-1.5 rounded-full border border-slate-400/40 text-xs font-semibold hover:bg-slate-500/10">مدیریت</button>
+          </div>
+        </div>
+
+        <!-- بخش عکس‌های مرجع -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="font-bold text-sm border-b border-slate-500/15 pb-2">عکس‌های مرجع</div>
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-semibold">عکس مرجع</div>
+              <div class="text-xs text-slate-500">هنگام ساخت تصویر از خودتان به‌عنوان مرجع استفاده می‌شود.</div>
+            </div>
+            <label class="px-3.5 py-1.5 rounded-full border border-slate-400/40 text-xs font-semibold hover:bg-slate-500/10 cursor-pointer">
+              افزودن
+              <input type="file" accept="image/*" class="hidden" onchange="showToast('عکس مرجع انتخاب شد.')" />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div>
+              <div class="text-sm font-semibold">عکس مرجع تمام‌قد</div>
+              <div class="text-xs text-slate-500">برای نمایش بهتر استایل و اکسسوری‌ها در تصویرسازی.</div>
+            </div>
+            <label class="px-3.5 py-1.5 rounded-full border border-slate-400/40 text-xs font-semibold hover:bg-slate-500/10 cursor-pointer">
+              افزودن
+              <input type="file" accept="image/*" class="hidden" onchange="showToast('عکس مرجع تمام‌قد انتخاب شد.')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- سبک و لحن -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3">
+          <div class="font-bold text-sm border-b border-slate-500/15 pb-2">سبک و لحن</div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-xs font-semibold flex flex-col gap-1">سبک و لحن پایه
+              <select id="setting-tone" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="friendly">بامزه و صمیمی</option>
+                <option value="professional">حرفه‌ای و دقیق</option>
+                <option value="concise">کوتاه و خلاصه</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">صمیمیت
+              <select id="setting-warmth" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="more">بیشتر</option>
+                <option value="default">پیش‌فرض</option>
+                <option value="less">کمتر</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">شور و شوق
+              <select id="setting-enthusiasm" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="more">بیشتر</option>
+                <option value="default">پیش‌فرض</option>
+                <option value="less">کمتر</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">ایموجی
+              <select id="setting-emoji" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="more">بیشتر</option>
+                <option value="default">پیش‌فرض</option>
+                <option value="less">کمتر</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">پاسخ‌های بصری
+              <select id="setting-visual" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="default">پیش‌فرض</option>
+                <option value="more">بیشتر</option>
+              </select>
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">عنوان‌ها و فهرست‌ها
+              <select id="setting-lists" onchange="updateProfileSettingsFromUI()" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none">
+                <option value="default">پیش‌فرض</option>
+                <option value="more">بیشتر</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- دستورالعمل‌های سفارشی (Custom Instructions) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3">
+          <div class="font-bold text-sm border-b border-slate-500/15 pb-2">دستورالعمل‌های سفارشی</div>
+          <textarea id="setting-custom-instructions" rows="3" oninput="updateProfileSettingsFromUI()" placeholder="برای همه چت‌ها، دستورالعمل‌ها و زمینه بیشتری به سینا AI بدهید..." class="w-full rounded-xl border border-slate-400/30 bg-transparent p-3 text-sm outline-none"></textarea>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-xs font-semibold flex flex-col gap-1">نام مستعار
+              <input id="setting-user-nickname" type="text" oninput="updateProfileSettingsFromUI()" placeholder="مثلاً: سینا" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+            </label>
+            <label class="text-xs font-semibold flex flex-col gap-1">شغل
+              <input id="setting-user-job" type="text" oninput="updateProfileSettingsFromUI()" placeholder="مثلاً: برنامه‌نویس / دانش‌آموز" class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+            </label>
+          </div>
+          <label class="text-xs font-semibold flex flex-col gap-1">اطلاعات بیشتر درباره شما
+            <input id="setting-user-about" type="text" oninput="updateProfileSettingsFromUI()" placeholder="علاقه‌مندی‌ها، سبک کار یا اهداف شما..." class="rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+          </label>
+        </div>
+
+        <!-- تنظیمات بیشتر -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="font-bold text-sm border-b border-slate-500/15 pb-2">تنظیمات بیشتر سینا AI</div>
+          <div class="flex items-center justify-between gap-4">
+            <div><div class="text-sm font-semibold">پاسخ‌های سریع</div><div class="text-xs text-slate-500">پاسخ کوتاه و سریع با دانش عمومی</div></div>
+            <button id="sw-fast" onclick="toggleFeatureFlag('fastAnswers')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div><div class="text-sm font-semibold">پیشنهادهای شخصی‌سازی‌شده</div><div class="text-xs text-slate-500">پیشنهاد هوشمند بر اساس چت‌های قبلی</div></div>
+            <button id="sw-suggestions" onclick="toggleFeatureFlag('suggestions')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div><div class="text-sm font-semibold">جستجوی وب</div><div class="text-xs text-slate-500">جستجو در منابع به‌روز هنگام نیاز</div></div>
+            <button id="sw-web" onclick="toggleFeatureFlag('webSearch')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div><div class="text-sm font-semibold">سینا AI سخنگو (خواندن صوتی پاسخ‌ها)</div><div class="text-xs text-slate-500">فعال کردن صدا در پاسخ‌ها و گفت‌وگوی صوتی</div></div>
+            <button id="sw-tts" onclick="toggleFeatureFlag('voiceReply')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div><div class="text-sm font-semibold">جستجوی کتابخانه</div><div class="text-xs text-slate-500">جستجو در فایل‌های ذخیره‌شده</div></div>
+            <button id="sw-library" onclick="toggleFeatureFlag('librarySearch')" class="toggle-switch"><span></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2 border-t border-slate-500/10">
+            <div><div class="text-sm font-semibold">جستجو در اتصال‌دهنده‌ها</div><div class="text-xs text-slate-500">جستجو در ابزارهای متصل</div></div>
+            <button id="sw-connectors" onclick="toggleFeatureFlag('connectorsSearch')" class="toggle-switch"><span></span></button>
+          </div>
+        </div>
+
+        <!-- تنظیمات API و Worker -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold">تنظیمات اتصال API</h2>
+              <p class="text-xs text-slate-500 mt-1">متصل به Cloudflare Worker اختصاصی شما.</p>
+            </div>
+            <button id="api-toggle-btn" onclick="toggleApiEnabled()" class="px-4 py-1.5 rounded-full border text-xs font-semibold">فعال</button>
+          </div>
+          <div class="grid gap-3">
+            <input id="api-endpoint" type="url" dir="ltr" onchange="updateApiSettingsFromUI()" class="w-full rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+            <input id="api-model" type="text" dir="ltr" onchange="updateApiSettingsFromUI()" class="w-full rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+            <input id="api-key" type="password" dir="ltr" onchange="updateApiSettingsFromUI()" placeholder="کلید API (اختیاری)" class="w-full rounded-xl border border-slate-400/30 bg-transparent px-3 py-2 text-sm outline-none" />
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <button onclick="testApiConnection()" class="px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">تست اتصال API</button>
+            <span id="api-test-status" class="text-xs text-slate-500"></span>
+          </div>
+        </div>
+      </section>
+  <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white shadow-2xl text-xs font-semibold opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <!-- مودال تمام‌صفحه گفت‌وگوی صوتی زنده -->
+  <div id="voice-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl text-white flex flex-col items-center justify-between p-6">
+    <div class="w-full max-w-2xl flex items-center justify-between">
+      <div class="flex items-center gap-2 font-bold text-sm">
+        <span>🎙️</span><span>گفت‌وگوی صوتی زنده · سینا AI</span>
+      </div>
+      <button onclick="closeVoiceChat()" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">بستن ✕</button>
+    </div>
+
+    <div class="flex flex-col items-center gap-6 text-center">
+      <div id="voice-orb" class="voice-orb"></div>
+      <div>
+        <div id="voice-status" class="text-lg font-extrabold">آماده شنیدن صدای شما...</div>
+        <div id="voice-transcript" class="text-sm text-slate-300 mt-2 max-w-md min-h-[28px]">دکمه شروع صحبت را بزنید و با سینا AI حرف بزنید.</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button id="voice-talk-btn" onclick="startLiveVoiceTurn()" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-sm font-bold shadow-lg">
+        🎤 شروع صحبت
+      </button>
+      <button onclick="stopSpeaking()" class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm font-bold">
+        ⏹ توقف صدا
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white border border-cyan-400/40 shadow-2xl text-xs font-semibold opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    const STORAGE_KEY = 'sina_ai_app_state_v2';
+    const DEFAULT_WORKER_URL = 'https://sina-ai-proxy.sinahatami139331.workers.dev';
+    const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+
+    const state = {
+      chats: [],
+      currentChatId: null,
+      currentView: 'chat',
+      isSending: false,
+      settings: {
+        tone: 'friendly',
+        warmth: 'more',
+        enthusiasm: 'more',
+        emoji: 'more',
+        visual: 'default',
+        lists: 'default',
+        customInstructions: '',
+        userJob: '',
+        userAbout: '',
+        memoryEnabled: true,
+        fastAnswers: true,
+        suggestions: true,
+        webSearch: true,
+        voiceReply: true,
+        librarySearch: false,
+        connectorsSearch: false,
+        fontSize: 'md',
+        compactMode: false,
+        theme: 'light',
+        userName: '',
+        userNickname: '',
+        api: {
+          enabled: true,
+          endpoint: DEFAULT_WORKER_URL,
+          model: DEFAULT_MODEL,
+          apiKey: ''
+        }
+      }
+    };
+
+    let recognition = null;
+    let isListening = false;
+
+    function init() {
+      loadState();
+      if (!state.chats.length) {
+        createNewChat(false);
+      } else if (!state.currentChatId) {
+        state.currentChatId = state.chats[0].id;
+      }
+      applySettingsUI();
+      renderSidebarChats();
+      renderMessages();
+      renderHistory();
+      showView('chat');
+      setupSpeechRecognition();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
+        if (parsed.currentChatId) state.currentChatId = parsed.currentChatId;
+        if (parsed.settings) {
+          state.settings = {
+            ...state.settings,
+            ...parsed.settings,
+            api: { ...state.settings.api, ...(parsed.settings.api || {}) }
+          };
+        }
+        if (!state.settings.api.endpoint) state.settings.api.endpoint = DEFAULT_WORKER_URL;
+        if (!state.settings.api.model) state.settings.api.model = DEFAULT_MODEL;
+      } catch (e) {
+        console.warn('خطا در خواندن حافظه:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          chats: state.chats,
+          currentChatId: state.currentChatId,
+          settings: state.settings
+        }));
+      } catch (e) {
+        console.warn('خطا در ذخیره حافظه:', e);
+      }
+    }
+
+    function saveSettings() { saveState(); }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function toggleSidebar(force) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const open = typeof force === 'boolean' ? force : sidebar.classList.contains('translate-x-full');
+      sidebar.classList.toggle('translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function showView(view) {
+      state.currentView = view;
+      ['chat', 'history', 'music', 'settings'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (el) {
+          el.classList.toggle('hidden', v !== view);
+          el.classList.toggle('flex', v === view && v !== 'chat');
+        }
+        if (nav) {
+          nav.className = v === view
+            ? 'w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/30'
+            : 'w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-300 hover:bg-white/5 border border-transparent';
+        }
+      });
+      if (view === 'history') renderHistory();
+      if (window.innerWidth < 1024) toggleSidebar(false);
+    }
+
+    function applySettingsUI() {
+      document.body.classList.remove('font-sm', 'font-md', 'font-lg');
+      document.body.classList.add(`font-${state.settings.fontSize || 'md'}`);
+      document.body.classList.toggle('compact-mode', !!state.settings.compactMode);
+
+      const isDark = state.settings.theme === 'dark';
+      document.body.classList.toggle('dark-theme', isDark);
+      const themeHeaderBtn = document.getElementById('theme-toggle-btn');
+      if (themeHeaderBtn) themeHeaderBtn.textContent = isDark ? '☀️' : '🌙';
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('setting-user-nickname', state.settings.userNickname || '');
+      setVal('setting-user-job', state.settings.userJob || '');
+      setVal('setting-user-about', state.settings.userAbout || '');
+      setVal('setting-custom-instructions', state.settings.customInstructions || '');
+      setVal('setting-tone', state.settings.tone || 'friendly');
+      setVal('setting-warmth', state.settings.warmth || 'more');
+      setVal('setting-enthusiasm', state.settings.enthusiasm || 'more');
+      setVal('setting-emoji', state.settings.emoji || 'more');
+      setVal('setting-visual', state.settings.visual || 'default');
+      setVal('setting-lists', state.settings.lists || 'default');
+
+      const setSwitch = (id, active) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', !!active);
+      };
+      setSwitch('sw-memory', state.settings.memoryEnabled);
+      setSwitch('sw-fast', state.settings.fastAnswers);
+      setSwitch('sw-suggestions', state.settings.suggestions);
+      setSwitch('sw-web', state.settings.webSearch);
+      setSwitch('sw-tts', state.settings.voiceReply);
+      setSwitch('sw-library', state.settings.librarySearch);
+      setSwitch('sw-connectors', state.settings.connectorsSearch);
+
+      const api = state.settings.api || {};
+      setVal('api-endpoint', api.endpoint || DEFAULT_WORKER_URL);
+      setVal('api-model', api.model || DEFAULT_MODEL);
+      setVal('api-key', api.apiKey || '');
+
+      const apiToggle = document.getElementById('api-toggle-btn');
+      if (apiToggle) {
+        apiToggle.textContent = api.enabled ? 'فعال' : 'غیرفعال';
+        apiToggle.className = `px-4 py-1.5 rounded-full border text-xs font-semibold ${
+          api.enabled ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-700' : 'border-slate-400/40 text-slate-500'
+        }`;
+      }
+    }
+
+    function toggleFeatureFlag(key) {
+      state.settings[key] = !state.settings[key];
+      saveSettings();
+      applySettingsUI();
+    }
+
+    function openMemoryModal() {
+      showToast(state.settings.memoryEnabled ? 'حافظه فعال است و ترجیحات شما ذخیره می‌شود.' : 'حافظه غیرفعال است.');
+    }
+
+    function toggleTheme() {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      saveSettings();
+      applySettingsUI();
+      showToast(state.settings.theme === 'dark' ? 'تم تاریک فعال شد.' : 'تم روشن (Gemini) فعال شد.');
+    }
+
+    function updateProfileSettingsFromUI() {
+      const getVal = (id, def = '') => (document.getElementById(id)?.value ?? def).trim();
+      state.settings.userNickname = getVal('setting-user-nickname');
+      state.settings.userJob = getVal('setting-user-job');
+      state.settings.userAbout = getVal('setting-user-about');
+      state.settings.customInstructions = getVal('setting-custom-instructions');
+      state.settings.tone = getVal('setting-tone', 'friendly');
+      state.settings.warmth = getVal('setting-warmth', 'more');
+      state.settings.enthusiasm = getVal('setting-enthusiasm', 'more');
+      state.settings.emoji = getVal('setting-emoji', 'more');
+      state.settings.visual = getVal('setting-visual', 'default');
+      state.settings.lists = getVal('setting-lists', 'default');
+      saveSettings();
+    }
+
+    // ==================== گفت‌وگوی صوتی زنده (Voice Chat) ====================
+    function openVoiceChat() {
+      document.getElementById('voice-overlay')?.classList.remove('hidden');
+      document.getElementById('voice-status').textContent = 'آماده شنیدن صدای شما...';
+      document.getElementById('voice-orb').className = 'voice-orb';
+    }
+
+    function closeVoiceChat() {
+      stopSpeaking();
+      document.getElementById('voice-overlay')?.classList.add('hidden');
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const orb = document.getElementById('voice-orb');
+      if (orb) orb.className = 'voice-orb';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !state.settings.voiceReply) return;
+      stopSpeaking();
+      const clean = String(text).replace(/[*#`]/g, '').replace(/!\[.*?\]\(.*?\)/g, 'تصویر ساخته شد');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'fa-IR';
+      utter.rate = 1.02;
+      const orb = document.getElementById('voice-orb');
+      const status = document.getElementById('voice-status');
+      utter.onstart = () => {
+        if (orb) orb.className = 'voice-orb speaking';
+        if (status) status.textContent = 'سینا AI در حال صحبت است...';
+      };
+      utter.onend = () => {
+        if (orb) orb.className = 'voice-orb';
+        if (status) status.textContent = 'آماده شنیدن صدای شما...';
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startLiveVoiceTurn() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند.');
+        return;
+      }
+      stopSpeaking();
+      const rec = new SpeechRec();
+      rec.lang = 'fa-IR';
+      rec.interimResults = false;
+      const orb = document.getElementById('voice-orb');
+      const status = document.getElementById('voice-status');
+      const transcriptEl = document.getElementById('voice-transcript');
+
+      orb.className = 'voice-orb listening';
+      status.textContent = 'در حال گوش دادن...';
+
+      rec.onresult = async (e) => {
+        const spoken = e.results[0][0].transcript;
+        transcriptEl.textContent = `شما: ${spoken}`;
+        status.textContent = 'در حال فکر کردن...';
+        orb.className = 'voice-orb';
+        try {
+          const reply = await callWorkerAPI([{ role: 'user', content: spoken }]);
+          transcriptEl.textContent = reply;
+          speakText(reply);
+        } catch (err) {
+          status.textContent = 'خطا در ارتباط با هوش مصنوعی';
+          transcriptEl.textContent = err.message;
+        }
+      };
+
+      rec.onerror = () => {
+        status.textContent = 'صدایی دریافت نشد، دوباره تلاش کنید.';
+        orb.className = 'voice-orb';
+      };
+
+      rec.start();
+    }
+
+    function toggleCompactMode() {
+      state.settings.compactMode = !state.settings.compactMode;
+      saveSettings();
+      applySettingsUI();
+    }
+
+    function toggleApiEnabled() {
+      state.settings.api.enabled = !state.settings.api.enabled;
+      saveSettings();
+      applySettingsUI();
+    }
+
+    function updateApiSettingsFromUI() {
+      state.settings.api.endpoint = document.getElementById('api-endpoint').value.trim() || DEFAULT_WORKER_URL;
+      state.settings.api.model = document.getElementById('api-model').value.trim() || DEFAULT_MODEL;
+      state.settings.api.apiKey = document.getElementById('api-key').value.trim();
+      saveSettings();
+    }
+
+    function getCurrentChat() {
+      return state.chats.find(c => c.id === state.currentChatId);
+    }
+
+    function createNewChat(switchToChat = true) {
+      const who = state.settings.userNickname || state.settings.userName || 'دوست عزیز';
+      const newChat = {
+        id: 'chat_' + Date.now(),
+        title: 'گفت‌وگوی جدید',
+        updatedAt: Date.now(),
+        messages: [
+          {
+            role: 'assistant',
+            content: `سلام ${who}! من **سینا AI** هستم. هر سؤالی داری بپرس یا برای ساخت عکس/فیلم بنویس: «عکس بساز ...» یا «فیلم بساز ...»`
+          }
+        ]
+      };
+      state.chats.unshift(newChat);
+      state.currentChatId = newChat.id;
+      saveState();
+      renderSidebarChats();
+      renderMessages();
+      if (switchToChat) showView('chat');
+    }
+
+    function selectChat(id) {
+      state.currentChatId = id;
+      saveState();
+      renderSidebarChats();
+      renderMessages();
+      showView('chat');
+    }
+
+    function deleteChat(id, e) {
+      if (e) e.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== id);
+      if (!state.chats.length) createNewChat(false);
+      else if (state.currentChatId === id) state.currentChatId = state.chats[0].id;
+      saveState();
+      renderSidebarChats();
+      renderMessages();
+      renderHistory();
+      showToast('گفت‌وگو حذف شد.');
+    }
+
+    function clearAllHistory() {
+      state.chats = [];
+      createNewChat(false);
+      renderHistory();
+      showToast('تاریخچه پاک شد.');
+    }
+
+    function renderSidebarChats() {
+      const container = document.getElementById('sidebar-chat-list');
+      if (!container) return;
+      container.innerHTML = state.chats.map(chat => {
+        const active = chat.id === state.currentChatId;
+        return `
+          <div onclick="selectChat('${chat.id}')" class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs border transition ${
+            active ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200 font-semibold' : 'border-transparent text-slate-300 hover:bg-white/5'
+          }">
+            <span class="truncate">${escapeHtml(chat.title)}</span>
+            <button onclick="deleteChat('${chat.id}', event)" class="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-300 px-1" title="حذف">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (!container) return;
+      container.innerHTML = state.chats.map(chat => `
+        <div onclick="selectChat('${chat.id}')" class="glass-card rounded-2xl p-4 cursor-pointer flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-white text-sm truncate">${escapeHtml(chat.title)}</h3>
+            <button onclick="deleteChat('${chat.id}', event)" class="text-xs text-rose-400 hover:text-rose-300">حذف</button>
+          </div>
+          <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml((chat.messages[chat.messages.length - 1]?.content || '').replace(/!\[.*?\]\(.*?\)/g, 'تصویر ساخته‌شده'))}</p>
+          <div class="text-[10px] text-slate-400 mt-auto">${chat.messages.length} پیام</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMessageHtml(text) {
+      let safe = escapeHtml(text || '');
+      safe = safe.replace(/\[VIDEO\]\(([^)\s]+)\)/g, (_, url) => {
+        const cleanUrl = url.trim();
+        return `<div class="mt-2"><video src="${cleanUrl}" controls autoplay loop playsinline class="rounded-2xl max-w-full w-full sm:w-96 border border-white/10 shadow-lg bg-black"></video><div class="mt-1.5"><a href="${cleanUrl}" download="sina-ai-video.webm" class="text-xs text-cyan-300 underline">دانلود ویدیو</a></div></div>`;
+      });
+      safe = safe.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/g, (_, alt, url) =>
+        `<div class="mt-2"><img src="${url}" alt="${alt}" class="rounded-2xl max-w-full w-full sm:w-96 border border-white/10 shadow-lg" loading="lazy" /></div>`
+      );
+      safe = safe.replace(/```([\s\S]*?)```/g, '<pre class="mt-2 p-3 rounded-xl bg-slate-950/90 text-cyan-200 text-xs overflow-x-auto text-left" dir="ltr"><code>$1</code></pre>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('chat-messages');
+      const chat = getCurrentChat();
+      if (!container || !chat) return;
+      container.innerHTML = chat.messages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
+            <div class="message-bubble max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-7 ${
+              isUser ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-tr-sm' : 'glass-card text-slate-100 rounded-tl-sm'
+            }">
+              ${isUser ? escapeHtml(m.content).replace(/\n/g, '<br>') : formatMessageHtml(m.content)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function quickPrompt(text) {
+      const input = document.getElementById('chat-input');
+      input.value = text;
+      input.focus();
+      handleSendMessage(new Event('submit'));
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(new Event('submit'));
+      }
+    }
+
+    function isImageRequest(text) {
+      const t = text.trim().toLowerCase();
+      return ['عکس بساز', 'تصویر بساز', 'نقاشی بکش', 'تصویری از', 'عکسی از', 'خلق کن', 'generate image'].some(k => t.includes(k));
+    }
+
+    function isVideoRequest(text) {
+      const t = text.trim().toLowerCase();
+      return ['فیلم بساز', 'ویدیو بساز', 'ویدئو بساز', 'کلیپ بساز', 'generate video'].some(k => t.includes(k));
+    }
+
+    async function translateToEnglishPrompt(persianText) {
+      const cleanPrompt = persianText
+        .replace(/^(عکس بساز|تصویر بساز|فیلم بساز|ویدیو بساز|ویدئو بساز|کلیپ بساز|نقاشی بکش|لطفاً|لطفا)/gi, '')
+        .replace(/(خلق کن|بساز|بکش|برام|برای من)/gi, '')
+        .trim() || persianText;
+
+      if (!state.settings.api.enabled) return cleanPrompt;
+      try {
+        const res = await callWorkerAPI([{
+          role: 'user',
+          content: `Convert this Persian image/video request into a concise, highly detailed English visual generation prompt. Return ONLY the English prompt:\n${cleanPrompt}`
+        }]);
+        return (res || '').trim().replace(/^["']|["']$/g, '') || cleanPrompt;
+      } catch {
+        return cleanPrompt;
+      }
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      if (state.isSending) return;
+
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = getCurrentChat();
+      if (!chat) return;
+
+      input.value = '';
+      chat.messages.push({ role: 'user', content: text });
+      if (chat.messages.length === 2) chat.title = text.slice(0, 28) + (text.length > 28 ? '...' : '');
+      chat.updatedAt = Date.now();
+      renderMessages();
+      renderSidebarChats();
+
+      state.isSending = true;
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      chat.messages.push({ role: 'assistant', content: 'در حال فکر کردن...' });
+      renderMessages();
+
+      try {
+        let reply = '';
+        if (isVideoRequest(text)) {
+          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال آماده‌سازی صحنه‌ها و ساخت فیلم رایگان...' };
+          renderMessages();
+          const englishPrompt = await translateToEnglishPrompt(text);
+          try {
+            const videoUrl = await callVideoAPI(englishPrompt);
+            reply = `🎬 **ویدیوی تو ساخته شد!**\n[VIDEO](${videoUrl})`;
+          } catch (videoErr) {
+            chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال ساخت کلیپ سینمایی رایگان از صحنه‌های هوش مصنوعی...' };
+            renderMessages();
+            const localVideoUrl = await createLocalFallbackVideo(englishPrompt);
+            if (localVideoUrl) {
+              reply = `🎬 **فیلم رایگان سینا AI آماده شد!**\n[VIDEO](${localVideoUrl})`;
+            } else {
+              reply = `⚠️ **ساخت ویدیو انجام نشد:** ${videoErr.message}\n\nپرامپت انگلیسی آماده‌شده:\n\`\`\`\n${englishPrompt}\n\`\`\``;
+            }
+          }
+        } else if (isImageRequest(text)) {
+          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال آماده کردن پرامپت و ساخت تصویر...' };
+          renderMessages();
+          const englishPrompt = await translateToEnglishPrompt(text);
+          const seed = Math.floor(Math.random() * 1000000);
+          const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?width=1024&height=768&seed=${seed}&nologo=true&model=flux`;
+          reply = `بفرما، این هم تصویر ساخته‌شده برای درخواست تو:\n![${text}](${imgUrl})`;
+        } else if (state.settings.api.enabled) {
+          reply = await callWorkerAPI(chat.messages.slice(0, -1));
+        } else {
+          reply = 'الان روی حالت آفلاین هستی. از **تنظیمات و API** گزینه اتصال API را فعال کن.';
+        }
+        chat.messages[chat.messages.length - 1] = { role: 'assistant', content: reply };
+      } catch (err) {
+        chat.messages[chat.messages.length - 1] = { role: 'assistant', content: `⚠️ خطا در دریافت پاسخ: ${err.message}` };
+      } finally {
+        state.isSending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'ارسال';
+        saveState();
+        renderMessages();
+      }
+    }
+
+    async function callWorkerAPI(messages) {
+      const api = state.settings.api;
+      const endpoint = (api.endpoint || DEFAULT_WORKER_URL).trim();
+      const headers = { 'Content-Type': 'application/json' };
+      if (api.apiKey) headers['Authorization'] = `Bearer ${api.apiKey}`;
+
+      const userHint = [
+        state.settings.userName ? `نام کاربر: ${state.settings.userName}` : '',
+        state.settings.userNickname ? `کاربر دوست دارد او را «${state.settings.userNickname}» صدا بزنی.` : '',
+        state.settings.tone === 'friendly' ? 'لحن تو دوستانه و صمیمی باشد.' :
+        state.settings.tone === 'concise' ? 'پاسخ‌هایت کوتاه و خلاصه باشد.' : 'لحن تو حرفه‌ای و دقیق باشد.'
+      ].filter(Boolean).join(' ');
+
+      const systemIdentity =
+        'تو سینا AI هستی؛ دستیار هوش مصنوعی فارسی‌زبان ساخته شده توسط سینا حاتمی.';
+
+      const payloadMessages = messages
+        .filter(m => !String(m.content).includes('image.pollinations.ai'))
+        .map(m => ({ role: m.role, content: m.content }));
+
+      if (userHint) payloadMessages.unshift({ role: 'user', content: `[دستورالعمل سبک پاسخ: ${userHint}]` });
+
+      // ۱) تلاش از طریق پروکسی/اندپوینت تنظیم‌شده (در صورت وجود)
+      if (endpoint && !endpoint.includes('RENDER_DISABLED')) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ model: api.model || DEFAULT_MODEL, messages: payloadMessages })
+          });
+
+          const rawText = await res.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch { data = null; }
+
+          if (res.ok) {
+            return (
+              data?.choices?.[0]?.message?.content ||
+              data?.reply ||
+              data?.message ||
+              rawText ||
+              'پاسخی دریافت نشد.'
+            );
+          }
+        } catch (proxyErr) {
+          console.warn('پروکسی در دسترس نبود، تلاش برای مسیر جایگزین...', proxyErr);
+        }
+      }
+
+      // ۲) تلاش مستقیم به Groq اگر کاربر خودش کلید gsk_ وارد کرده باشد
+      if (api.apiKey && api.apiKey.startsWith('gsk_')) {
+        try {
+          const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${api.apiKey}`
+            },
+            body: JSON.stringify({
+              model: api.model || DEFAULT_MODEL,
+              messages: [{ role: 'system', content: systemIdentity }, ...payloadMessages]
+            })
+          });
+          if (groqRes.ok) {
+            const gData = await groqRes.json();
+            const txt = gData?.choices?.[0]?.message?.content;
+            if (txt) return txt;
+          }
+        } catch (groqErr) {
+          console.warn('اتصال مستقیم به Groq خطا داد:', groqErr);
+        }
+      }
+
+      // ۳) Fallback عمومی رایگان (Pollinations Text) برای عبور از محدودیت پروکسی
+      try {
+        const lastUserMsg = [...payloadMessages].reverse().find(m => m.role === 'user')?.content || 'سلام';
+        const promptText = encodeURIComponent(`${systemIdentity}\nکاربر: ${lastUserMsg}`);
+        const pRes = await fetch(`https://text.pollinations.ai/${promptText}`);
+        if (pRes.ok) {
+          const pText = (await pRes.text()).trim();
+          if (pText && !pText.includes('<!DOCTYPE html>')) return pText;
+        }
+      } catch (pErr) {
+        console.warn('مسیر جایگزین عمومی هم پاسخ نداد:', pErr);
+      }
+
+      // ۴) پاسخ پشتیبان محلی وقتی هیچ سرویسی از داخل ایران در دسترس نیست
+      const lastText = String([...payloadMessages].reverse().find(m => m.role === 'user')?.content || '');
+      if (lastText.includes('سازنده') || lastText.includes('معرفی') || lastText.includes('کیست')) {
+        return 'من **سینا AI** هستم؛ دستیار هوش مصنوعی فارسی‌زبان که توسط **سینا حاتمی** طراحی و راه‌اندازی شده‌ام.';
+      }
+      return 'در حال حاضر دسترسی مستقیم به سرورهای هوش مصنوعی از این شبکه محدود شده است. برای چت آنلاین از یک پروکسی/DNS آزاد یا کلید API معتبر در بخش **تنظیمات و API** استفاده کن؛ ساخت عکس و فیلم محلی همچنان فعال است.';
+    }
+
+    async function callVideoAPI(prompt) {
+      const api = state.settings.api;
+      const endpoint = (api.endpoint || DEFAULT_WORKER_URL).replace(/\/+$/, '') + '/video';
+      const headers = { 'Content-Type': 'application/json' };
+      if (api.apiKey) headers['Authorization'] = `Bearer ${api.apiKey}`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action: 'video', prompt })
+      });
+
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const msg = data?.error?.message || rawText || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+
+      const videoUrl = data?.video_url || data?.url || null;
+      if (!videoUrl) {
+        throw new Error('آدرس ویدیو در پاسخ سرور یافت نشد.');
+      }
+      return videoUrl;
+    }
+
+    // ساخت ویدیوی واقعی رایگان در مرورگر با ترکیب عکس‌های Pollinations و حرکت سینمایی (Zoom/Pan) + ضبط WebM
+    async function createLocalFallbackVideo(prompt) {
+      try {
+        if (typeof MediaRecorder === 'undefined') return null;
+
+        const baseSeed = Math.floor(Math.random() * 900000) + 100000;
+        const sceneUrls = [
+          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', cinematic wide shot, dramatic lighting')}?width=640&height=360&seed=${baseSeed}&nologo=true&model=flux`,
+          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', golden hour, ultra detailed, 4k')}?width=640&height=360&seed=${baseSeed + 1}&nologo=true&model=flux`,
+          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', atmospheric close up, film grain')}?width=640&height=360&seed=${baseSeed + 2}&nologo=true&model=flux`
+        ];
+
+        // بارگذاری ترتیبی با وقفه کوتاه تا Pollinations دچار Rate Limit نشود
+        const validImages = [];
+        for (const url of sceneUrls) {
+          const img = await new Promise((resolve) => {
+            const el = new Image();
+            el.crossOrigin = 'anonymous';
+            const timer = setTimeout(() => resolve(null), 3500);
+            el.onload = () => { clearTimeout(timer); resolve(el); };
+            el.onerror = () => { clearTimeout(timer); resolve(null); };
+            el.src = url;
+          });
+          if (img && img.naturalWidth > 0) {
+            validImages.push(img);
+          } else {
+            // اگر اولین صحنه هم فیلتر/بسته بود، سریع بی‌خیال بقیه شو تا بدون فیلترشکن معطل نشود
+            if (validImages.length === 0) break;
+          }
+          await new Promise((r) => setTimeout(r, 400));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d');
+        const stream = canvas.captureStream ? canvas.captureStream(24) : null;
+
+        const mimeType = typeof MediaRecorder !== 'undefined'
+          ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            ? 'video/webm;codecs=vp9'
+            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+              ? 'video/webm;codecs=vp8'
+              : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '')))
+          : '';
+
+        if (!stream || !mimeType) {
+          // اگر مرورگر ضبط WebM را پشتیبانی نکند، یک فریم PNG متحرک‌سازی‌شده می‌سازیم تا کاربر بی‌نتیجه نماند
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(1, '#0891b2');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (validImages[0]) {
+            ctx.drawImage(validImages[0], 0, 0, canvas.width, canvas.height);
+          }
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+          ctx.fillRect(0, canvas.height - 64, canvas.width, 64);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 16px Vazirmatn, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Sina AI · ${String(prompt).slice(0, 52)}`, canvas.width / 2, canvas.height - 26);
+          return canvas.toDataURL('image/png');
+        }
+
+        const recorder = new MediaRecorder(stream, { mimeType });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+        return await new Promise((resolve) => {
+          recorder.onstop = () => {
+            try {
+              const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+              resolve(URL.createObjectURL(blob));
+            } catch {
+              resolve(null);
+            }
+          };
+
+          recorder.start();
+          const startTime = performance.now();
+          const durationMs = 4500;
+
+          function drawFrame(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / durationMs, 1);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (validImages.length > 0) {
+              const imgIdx = Math.min(Math.floor(progress * validImages.length), validImages.length - 1);
+              const img = validImages[imgIdx];
+              const scale = 1 + progress * 0.08;
+              const w = canvas.width * scale;
+              const h = canvas.height * scale;
+              ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+            } else {
+              const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+              grad.addColorStop(0, '#0f172a');
+              grad.addColorStop(1, '#0891b2');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(0, canvas.height - 56, canvas.width, 56);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 15px Vazirmatn, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Sina AI · ${String(prompt).slice(0, 50)}`, canvas.width / 2, canvas.height - 23);
+
+            if (progress < 1) {
+              requestAnimationFrame(drawFrame);
+            } else {
+              recorder.stop();
+            }
+          }
+
+          requestAnimationFrame(drawFrame);
+        });
+      } catch (err) {
+        console.warn('خطا در ساخت ویدیوی محلی:', err);
+        return null;
+      }
+    }
+
+    async function editMusicWithWorker() {
+      const lyricsEl = document.getElementById('music-lyrics');
+      const styleEl = document.getElementById('music-style');
+      const moodEl = document.getElementById('music-mood');
+      const statusEl = document.getElementById('music-status');
+      const outputEl = document.getElementById('music-output');
+      const btnEl = document.getElementById('music-edit-btn');
+
+      const lyrics = (lyricsEl?.value || '').trim();
+      if (!lyrics) {
+        showToast('ابتدا متن یا ایده موزیک را بنویس.');
+        return;
+      }
+
+      const baseUrl = (state.settings.api.endpoint || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.settings.api.apiKey) headers['Authorization'] = `Bearer ${state.settings.api.apiKey}`;
+
+      btnEl.disabled = true;
+      btnEl.textContent = 'در حال ادیت...';
+      statusEl.textContent = 'ارسال به Cloudflare Worker...';
+      statusEl.className = 'text-xs text-cyan-300';
+
+      try {
+        const res = await fetch(`${baseUrl}/music-edit`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            action: 'music-edit',
+            model: state.settings.api.model || DEFAULT_MODEL,
+            style: (styleEl?.value || 'فارسی مدرن / الکترونیک').trim(),
+            mood: (moodEl?.value || 'انرژی‌زا و سینمایی').trim(),
+            lyrics
+          })
+        });
+
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch { data = null; }
+
+        if (!res.ok) {
+          throw new Error(data?.error?.message || raw || `HTTP ${res.status}`);
+        }
+
+        const edited =
+          data?.edited_music ||
+          data?.choices?.[0]?.message?.content ||
+          raw ||
+          'خروجی دریافت نشد.';
+
+        outputEl.textContent = edited;
+        statusEl.textContent = '✅ موزیک با موفقیت ادیت شد.';
+        statusEl.className = 'text-xs text-emerald-400 font-bold';
+        showToast('ادیت موزیک انجام شد.');
+      } catch (err) {
+        statusEl.textContent = `❌ خطا: ${err.message}`;
+        statusEl.className = 'text-xs text-rose-400 font-bold';
+        outputEl.textContent = `خطا در ارتباط با Worker:\n${err.message}`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = '✨ ارسال به Worker و ادیت موزیک';
+      }
+    }
+
+    function copyEditedMusic() {
+      const outputEl = document.getElementById('music-output');
+      const text = (outputEl?.textContent || '').trim();
+      if (!text) return;
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('متن ادیت‌شده کپی شد.');
+      } catch {
+        showToast('امکان کپی خودکار وجود نداشت.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    async function testApiConnection() {
+      const status = document.getElementById('api-test-status');
+      status.textContent = 'در حال تست اتصال...';
+      status.className = 'text-xs text-cyan-300';
+      try {
+        await callWorkerAPI([{ role: 'user', content: 'سلام، فقط بگو ok' }]);
+        status.textContent = '✅ اتصال موفق بود!';
+        status.className = 'text-xs text-emerald-400 font-bold';
+        showToast('اتصال API موفق بود.');
+      } catch (err) {
+        status.textContent = `❌ خطا در اتصال: ${err.message}`;
+        status.className = 'text-xs text-rose-400 font-bold';
+      }
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      recognition = new SpeechRec();
+      recognition.lang = 'fa-IR';
+      recognition.interimResults = false;
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const input = document.getElementById('chat-input');
+        input.value = (input.value ? input.value + ' ' : '') + transcript;
+      };
+      recognition.onend = () => {
+        isListening = false;
+        const btn = document.getElementById('mic-btn');
+        if (btn) btn.classList.remove('border-rose-400', 'bg-rose-500/20');
+      };
+    }
+
+    function toggleVoiceInput() {
+      if (!recognition) {
+        showToast('مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند.');
+        return;
+      }
+      const btn = document.getElementById('mic-btn');
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      isListening = true;
+      btn.classList.add('border-rose-400', 'bg-rose-500/20');
+      recognition.start();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
