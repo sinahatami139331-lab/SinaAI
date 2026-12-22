@@ -218,7 +218,7 @@
             👋 معرفی سینا AI
           </button>
           <button onclick="quickPrompt('عکس بساز یک گربه فضانورد روی ماه با سبک سینمایی')" class="text-xs px-3 py-1.5 rounded-full glass-card hover:border-cyan-400/50 text-slate-200">
-            🎨 ساخت عکس
+            🎨 ساخت عکس (Gemini)
           </button>
           <button onclick="quickPrompt('فیلم بساز غروب سینمایی روی کوه‌های زاگرس')" class="text-xs px-3 py-1.5 rounded-full glass-card hover:border-cyan-400/50 text-slate-200">
             🎬 ساخت فیلم
@@ -344,9 +344,9 @@
   <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white border border-cyan-400/40 shadow-2xl text-xs font-semibold opacity-0 pointer-events-none transition-all duration-300"></div>
 
   <script>
-    const STORAGE_KEY = 'sina_ai_app_state_v2';
+    const STORAGE_KEY = 'sina_ai_app_state_v3';
     const DEFAULT_WORKER_URL = 'https://sina-ai-proxy.sinahatami139331.workers.dev';
-    const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+    const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
     const state = {
       chats: [],
@@ -362,6 +362,7 @@
         userNickname: '',
         api: {
           enabled: true,
+          provider: 'gemini',
           endpoint: DEFAULT_WORKER_URL,
           model: DEFAULT_MODEL,
           apiKey: ''
@@ -410,8 +411,15 @@
 
     function saveState() {
       try {
+        const lightweightChats = state.chats.slice(0, 30).map(chat => ({
+          ...chat,
+          messages: (chat.messages || []).slice(-40).map(m => ({
+            ...m,
+            content: String(m.content || '').replace(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/g, 'data:image/png;base64,[تصویر_ذخیره_نشده]')
+          }))
+        }));
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          chats: state.chats,
+          chats: lightweightChats,
           currentChatId: state.currentChatId,
           settings: state.settings
         }));
@@ -549,8 +557,14 @@
     }
 
     function updateApiSettingsFromUI() {
+      const model = document.getElementById('api-model').value.trim() || DEFAULT_MODEL;
       state.settings.api.endpoint = document.getElementById('api-endpoint').value.trim() || DEFAULT_WORKER_URL;
-      state.settings.api.model = document.getElementById('api-model').value.trim() || DEFAULT_MODEL;
+      state.settings.api.model = model;
+      state.settings.api.provider = model.toLowerCase().startsWith('grok')
+        ? 'grok'
+        : model.toLowerCase().startsWith('gemini')
+          ? 'gemini'
+          : 'groq';
       state.settings.api.apiKey = document.getElementById('api-key').value.trim();
       saveSettings();
     }
@@ -695,12 +709,12 @@
     }
 
     function isImageRequest(text) {
-      const t = text.trim().toLowerCase();
+      const t = (text || '').trim().toLowerCase();
       return ['عکس بساز', 'تصویر بساز', 'نقاشی بکش', 'تصویری از', 'عکسی از', 'خلق کن', 'generate image'].some(k => t.includes(k));
     }
 
     function isVideoRequest(text) {
-      const t = text.trim().toLowerCase();
+      const t = (text || '').trim().toLowerCase();
       return ['فیلم بساز', 'ویدیو بساز', 'ویدئو بساز', 'کلیپ بساز', 'generate video'].some(k => t.includes(k));
     }
 
@@ -720,6 +734,37 @@
       } catch {
         return cleanPrompt;
       }
+    }
+
+    async function generateImageWithGemini(prompt) {
+      const api = state.settings.api || {};
+      const endpoint = (api.endpoint || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      const headers = { 'Content-Type': 'application/json' };
+      if (api.apiKey) headers['Authorization'] = `Bearer ${api.apiKey}`;
+
+      const res = await fetch(`${endpoint}/image`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          provider: 'gemini',
+          prompt
+        })
+      });
+
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data?.imageUrl) {
+        const msg = data?.error?.message || data?.error || rawText || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+
+      return data.imageUrl;
     }
 
     async function handleSendMessage(e) {
@@ -751,29 +796,28 @@
       try {
         let reply = '';
         if (isVideoRequest(text)) {
-          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال آماده‌سازی صحنه‌ها و ساخت فیلم رایگان...' };
+          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال آماده‌سازی صحنه‌ها و ساخت فیلم...' };
           renderMessages();
           const englishPrompt = await translateToEnglishPrompt(text);
           try {
             const videoUrl = await callVideoAPI(englishPrompt);
             reply = `🎬 **ویدیوی تو ساخته شد!**\n[VIDEO](${videoUrl})`;
           } catch (videoErr) {
-            chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال ساخت کلیپ سینمایی رایگان از صحنه‌های هوش مصنوعی...' };
+            chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال ساخت کلیپ سینمایی داخلی...' };
             renderMessages();
             const localVideoUrl = await createLocalFallbackVideo(englishPrompt);
             if (localVideoUrl) {
-              reply = `🎬 **فیلم رایگان سینا AI آماده شد!**\n[VIDEO](${localVideoUrl})`;
+              reply = `🎬 **فیلم سینا AI آماده شد!**\n[VIDEO](${localVideoUrl})`;
             } else {
-              reply = `⚠️ **ساخت ویدیو انجام نشد:** ${videoErr.message}\n\nپرامپت انگلیسی آماده‌شده:\n\`\`\`\n${englishPrompt}\n\`\`\``;
+              reply = `⚠️ **ساخت ویدیو انجام نشد:** ${videoErr.message}`;
             }
           }
         } else if (isImageRequest(text)) {
-          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال آماده کردن پرامپت و ساخت تصویر...' };
+          chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'در حال ساخت تصویر با Gemini...' };
           renderMessages();
           const englishPrompt = await translateToEnglishPrompt(text);
-          const seed = Math.floor(Math.random() * 1000000);
-          const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?width=1024&height=768&seed=${seed}&nologo=true&model=flux`;
-          reply = `بفرما، این هم تصویر ساخته‌شده برای درخواست تو:\n![${text}](${imgUrl})`;
+          const imgUrl = await generateImageWithGemini(englishPrompt);
+          reply = `بفرما، این تصویر توسط **Gemini** ساخته شد:\n![${escapeHtml(text)}](${imgUrl})`;
         } else if (state.settings.api.enabled) {
           reply = await callWorkerAPI(chat.messages.slice(0, -1));
         } else {
@@ -794,6 +838,8 @@
     async function callWorkerAPI(messages) {
       const api = state.settings.api;
       const endpoint = api.endpoint || DEFAULT_WORKER_URL;
+      const model = api.model || DEFAULT_MODEL;
+      const provider = api.provider || (model.toLowerCase().startsWith('grok') ? 'grok' : model.toLowerCase().startsWith('gemini') ? 'gemini' : 'groq');
       const headers = { 'Content-Type': 'application/json' };
       if (api.apiKey) headers['Authorization'] = `Bearer ${api.apiKey}`;
 
@@ -805,7 +851,7 @@
       ].filter(Boolean).join(' ');
 
       const payloadMessages = messages
-        .filter(m => !String(m.content).includes('image.pollinations.ai'))
+        .filter(m => !String(m.content).includes('data:image/'))
         .map(m => ({ role: m.role, content: m.content }));
 
       if (userHint) payloadMessages.unshift({ role: 'user', content: `[دستورالعمل سبک پاسخ: ${userHint}]` });
@@ -813,7 +859,7 @@
       const res = await fetch(endpoint, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ model: api.model || DEFAULT_MODEL, messages: payloadMessages })
+        body: JSON.stringify({ provider, model, messages: payloadMessages })
       });
 
       const rawText = await res.text();
@@ -870,37 +916,9 @@
       return videoUrl;
     }
 
-    // ساخت ویدیوی واقعی رایگان در مرورگر با ترکیب عکس‌های Pollinations و حرکت سینمایی (Zoom/Pan) + ضبط WebM
     async function createLocalFallbackVideo(prompt) {
       try {
         if (typeof MediaRecorder === 'undefined') return null;
-
-        const baseSeed = Math.floor(Math.random() * 900000) + 100000;
-        const sceneUrls = [
-          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', cinematic wide shot, dramatic lighting')}?width=640&height=360&seed=${baseSeed}&nologo=true&model=flux`,
-          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', golden hour, ultra detailed, 4k')}?width=640&height=360&seed=${baseSeed + 1}&nologo=true&model=flux`,
-          `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', atmospheric close up, film grain')}?width=640&height=360&seed=${baseSeed + 2}&nologo=true&model=flux`
-        ];
-
-        // بارگذاری ترتیبی با وقفه کوتاه تا Pollinations دچار Rate Limit نشود
-        const validImages = [];
-        for (const url of sceneUrls) {
-          const img = await new Promise((resolve) => {
-            const el = new Image();
-            el.crossOrigin = 'anonymous';
-            const timer = setTimeout(() => resolve(null), 3500);
-            el.onload = () => { clearTimeout(timer); resolve(el); };
-            el.onerror = () => { clearTimeout(timer); resolve(null); };
-            el.src = url;
-          });
-          if (img && img.naturalWidth > 0) {
-            validImages.push(img);
-          } else {
-            // اگر اولین صحنه هم فیلتر/بسته بود، سریع بی‌خیال بقیه شو تا بدون فیلترشکن معطل نشود
-            if (validImages.length === 0) break;
-          }
-          await new Promise((r) => setTimeout(r, 400));
-        }
 
         const canvas = document.createElement('canvas');
         canvas.width = 640;
@@ -908,32 +926,13 @@
         const ctx = canvas.getContext('2d');
         const stream = canvas.captureStream ? canvas.captureStream(24) : null;
 
-        const mimeType = typeof MediaRecorder !== 'undefined'
-          ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-            ? 'video/webm;codecs=vp9'
-            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
-              ? 'video/webm;codecs=vp8'
-              : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '')))
-          : '';
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+            ? 'video/webm;codecs=vp8'
+            : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : ''));
 
-        if (!stream || !mimeType) {
-          // اگر مرورگر ضبط WebM را پشتیبانی نکند، یک فریم PNG متحرک‌سازی‌شده می‌سازیم تا کاربر بی‌نتیجه نماند
-          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          grad.addColorStop(0, '#0f172a');
-          grad.addColorStop(1, '#0891b2');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          if (validImages[0]) {
-            ctx.drawImage(validImages[0], 0, 0, canvas.width, canvas.height);
-          }
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-          ctx.fillRect(0, canvas.height - 64, canvas.width, 64);
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 16px Vazirmatn, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`Sina AI · ${String(prompt).slice(0, 52)}`, canvas.width / 2, canvas.height - 26);
-          return canvas.toDataURL('image/png');
-        }
+        if (!stream || !mimeType) return null;
 
         const recorder = new MediaRecorder(stream, { mimeType });
         const chunks = [];
@@ -941,74 +940,45 @@
 
         const donePromise = new Promise((resolve) => {
           recorder.onstop = () => {
-            if (!chunks.length) {
-              resolve(canvas.toDataURL('image/png'));
-              return;
-            }
+            if (!chunks.length) return resolve(null);
             resolve(URL.createObjectURL(new Blob(chunks, { type: mimeType })));
           };
         });
 
         recorder.start(250);
-        const totalFrames = 120; // حدود ۵ ثانیه کلیپ سریع و روان برای نمایش به فامیل‌ها
-        const sceneCount = Math.max(validImages.length, 1);
-        const framesPerScene = Math.max(Math.floor(totalFrames / sceneCount), 1);
+        const totalFrames = 120;
 
         for (let i = 0; i < totalFrames; i++) {
-          const sceneIdx = Math.min(Math.floor(i / framesPerScene), sceneCount - 1);
-          const localT = (i % framesPerScene) / framesPerScene;
-          const img = validImages[sceneIdx];
+          const t = i / totalFrames;
+          const hue1 = (t * 140 + 190) % 360;
+          const hue2 = (hue1 + 75) % 360;
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, `hsl(${hue1}, 80%, 16%)`);
+          grad.addColorStop(0.55, `hsl(${hue2}, 85%, 28%)`);
+          grad.addColorStop(1, '#020617');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          if (img) {
-            const zoom = 1.04 + localT * 0.12;
-            const drawW = canvas.width * zoom;
-            const drawH = canvas.height * zoom;
-            const offsetX = (canvas.width - drawW) * (0.5 + (sceneIdx % 2 === 0 ? 0.15 : -0.15) * (localT - 0.5));
-            const offsetY = (canvas.height - drawH) * 0.5;
-            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-          } else {
-            // صحنه سینمایی داخلی (بدون نیاز به اینترنت خارجی یا فیلترشکن)
-            const t = i / totalFrames;
-            const hue1 = (sceneIdx * 95 + t * 140) % 360;
-            const hue2 = (hue1 + 75) % 360;
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            grad.addColorStop(0, `hsl(${hue1}, 80%, 16%)`);
-            grad.addColorStop(0.55, `hsl(${hue2}, 85%, 28%)`);
-            grad.addColorStop(1, '#020617');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // حلقه‌های نوری متحرک
-            for (let p = 0; p < 5; p++) {
-              const px = ((p * 170 + i * 4.5) % (canvas.width + 120)) - 60;
-              const py = 90 + Math.sin(t * Math.PI * 2 + p) * 75;
-              const r = 38 + (p % 3) * 22;
-              const glow = ctx.createRadialGradient(px, py, 2, px, py, r);
-              glow.addColorStop(0, 'rgba(103, 232, 249, 0.45)');
-              glow.addColorStop(1, 'rgba(37, 99, 235, 0)');
-              ctx.fillStyle = glow;
-              ctx.beginPath();
-              ctx.arc(px, py, r, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            // عنوان وسط صحنه
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-            ctx.font = 'bold 24px Vazirmatn, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('SINA AI STUDIO', canvas.width / 2, canvas.height / 2 - 14);
-            ctx.fillStyle = 'rgba(165, 243, 252, 0.85)';
-            ctx.font = '500 15px Vazirmatn, sans-serif';
-            ctx.fillText(String(prompt).slice(0, 48), canvas.width / 2, canvas.height / 2 + 22);
+          for (let p = 0; p < 5; p++) {
+            const px = ((p * 170 + i * 4.5) % (canvas.width + 120)) - 60;
+            const py = 90 + Math.sin(t * Math.PI * 2 + p) * 75;
+            const r = 38 + (p % 3) * 22;
+            const glow = ctx.createRadialGradient(px, py, 2, px, py, r);
+            glow.addColorStop(0, 'rgba(103, 232, 249, 0.45)');
+            glow.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
           }
 
-          // نوار زیرنویس سینمایی
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-          ctx.fillRect(0, canvas.height - 54, canvas.width, 54);
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 15px Vazirmatn, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.font = 'bold 24px Vazirmatn, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`Sina AI · ${String(prompt).slice(0, 58)}`, canvas.width / 2, canvas.height - 21);
+          ctx.fillText('SINA AI STUDIO', canvas.width / 2, canvas.height / 2 - 14);
+          ctx.fillStyle = 'rgba(165, 243, 252, 0.85)';
+          ctx.font = '500 15px Vazirmatn, sans-serif';
+          ctx.fillText(String(prompt).slice(0, 48), canvas.width / 2, canvas.height / 2 + 22);
 
           await new Promise((r) => setTimeout(r, 35));
         }
